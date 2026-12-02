@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+import argparse
+import os
+import sys
+
+import numpy as np
+from mpi4py import MPI
+import cupy as cp
+import cupyx
+
+BS = 256  # rozmiar bloku wątków (i kafelka w pamięci dzielonej)
+
+KERNEL_SRC = r"""
+extern "C" __global__
+void interact(const REAL* __restrict__ own,   // (4, n): x, y, z, m  własnych gwiazd
+              const REAL* __restrict__ buf,   // (4, n): x, y, z, m  gwiazd z bufora
+              REAL* __restrict__ acc,         // (3, n): akumulator przyspieszeń
+              const int n, const REAL eps2)
+{
+    __shared__ REAL sx[BS], sy[BS], sz[BS], sm[BS];
+    const int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    REAL xi = 0, yi = 0, zi = 0;
+    if (i < n) { xi = own[i]; yi = own[n + i]; zi = own[2 * n + i]; }
+    REAL ax = 0, ay = 0, az = 0;
+
+    for (int t = 0; t < n; t += BS) {
+        const int j = t + threadIdx.x;
+        if (j < n) {
+            sx[threadIdx.x] = buf[j];
+            sy[threadIdx.x] = buf[n + j];
+            sz[threadIdx.x] = buf[2 * n + j];
+            sm[threadIdx.x] = buf[3 * n + j];
+        }
+        __syncthreads();
+        const int lim = min(BS, n - t);
+        #pragma unroll 8
+        for (int k = 0; k < lim; ++k) {
+            const REAL dx = sx[k] - xi;
+            const REAL dy = sy[k] - yi;
+            const REAL dz = sz[k] - zi;
+            const REAL r2 = dx * dx + dy * dy + dz * dz + eps2;
+            const REAL inv = rsqrt(r2);
+            const REAL s = sm[k] * inv * inv * inv;
+            ax += dx * s; ay += dy * s; az += dz * s;
+        }
+        __syncthreads();
+    }
+    if (i < n) { acc[i] += ax; acc[n + i] += ay; acc[2 * n + i] += az; }
+}
+"""
+
+
+def parse_args():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("-N", "--nstars", type=int, default=1 << 20, help="łączna liczba gwiazd (podzielna przez p)")
+    ap.add_argument("--dtype", choices=["float32", "float64"], default="float64")
+    ap.add_argument("--eps", type=float, default=1e-3, help="parametr zmiękczenia (>0)")
+    ap.add_argument("--seed", type=int, default=12345)
+    ap.add_argument("--warmup", type=int, default=1, help="liczba rozgrzewkowych przebiegów")
+    ap.add_argument("--repeat", type=int, default=3, help="liczba mierzonych przebiegów")
+    ap.add_argument("--csv", default="results.csv", help="plik, do którego dopisywany jest wynik")
+    return ap.parse_args()
+
+
+def main():
+    args = parse_args()
+    comm = MPI.COMM_WORLD
+    rank, p = comm.Get_rank(), comm.Get_size()
+    left, right = (rank - 1) % p, (rank + 1) % p
+
+    local = comm.Split_type(MPI.COMM_TYPE_SHARED)
+    ngpu = cp.cuda.runtime.getDeviceCount()
+    gpu = local.Get_rank() % ngpu
+    cp.cuda.Device(gpu).use()
+
+    N = args.nstars
+    if N % p != 0:
+        if rank == 0:
+            print(f"BŁĄD: N={N} musi być podzielne przez p={p}", file=sys.stderr)
+        comm.Abort(1)
+    n = N // p
+    dt = np.dtype(args.dtype)
+    ctype = "double" if dt == np.float64 else "float"
+    kernel = cp.RawKernel(f"#define REAL {ctype}\n#define BS {BS}\n" + KERNEL_SRC, "interact")
+    eps2 = dt.type(args.eps ** 2)
+    grid = ((n + BS - 1) // BS,)
+
+    # te same dane dla każdego p, każdy proces bierze swój wycinek
+    rng = np.random.default_rng(args.seed)
+    pos = rng.uniform(-1.0, 1.0, size=(3, N))
+    mass = rng.uniform(0.5, 1.5, size=N)
+    sl = slice(rank * n, (rank + 1) * n)
+    own_host = np.ascontiguousarray(np.vstack([pos[:, sl], mass[sl][None, :]]).astype(dt))  # (4, n)
+    del pos, mass
+    own = cp.asarray(own_host) # własne gwiazdy na GPU
+    d_buf = cp.empty_like(own) # bufor przechodni na GPU
+    acc = cp.zeros((3, n), dtype=dt) # akumulator
+
+    # bufory hosta 
+    h_a = cupyx.empty_pinned(own_host.shape, dtype=dt)
+    h_b = cupyx.empty_pinned(own_host.shape, dtype=dt)
+
+    def run():
+        acc.fill(0)
+        send, recv = h_a, h_b
+        send[...] = own_host # bufor przechodni = własne gwiazdy
+        reqs = []
+        if p > 1:   # krok 1+2: send -> lewy, recv <- prawy
+            reqs = [comm.Isend(send, dest=left, tag=1), comm.Irecv(recv, source=right, tag=1)]
+        kernel(grid, (BS,), (own, own, acc, np.int32(n), eps2))
+
+        for step in range(1, p):              
+            MPI.Request.Waitall(reqs)
+            send, recv = recv, send  # odebrana porcja staje się bieżącym buforem
+            if step < p - 1:                  
+                reqs = [comm.Isend(send, dest=left, tag=step + 1),
+                        comm.Irecv(recv, source=right, tag=step + 1)]
+            d_buf.set(send)                   
+            kernel(grid, (BS,), (own, d_buf, acc, np.int32(n), eps2))   # krok 3+4
+        cp.cuda.Device().synchronize()
+
+    def timed():
+        cp.cuda.Device().synchronize()
+        comm.Barrier()
+        t0 = MPI.Wtime()
+        run()
+        comm.Barrier()
+        return comm.allreduce(MPI.Wtime() - t0, op=MPI.MAX)
+
+    for _ in range(args.warmup):
+        timed()
+    times = [timed() for _ in range(args.repeat)]
+
+    # sumy kontrolne 
+    norm_sum = comm.allreduce(float(cp.sqrt((acc.astype(cp.float64) ** 2).sum(axis=0)).sum()), op=MPI.SUM)
+    net = comm.allreduce(cp.asnumpy((acc.astype(cp.float64) * own[3].astype(cp.float64)).sum(axis=1)), op=MPI.SUM)
+    net_norm = float(np.linalg.norm(net))
+
+    if rank == 0:
+        tmin, tmean = min(times), sum(times) / len(times)
+        pairs = float(N) * N / tmin
+        print(f"p={p} N={N} dtype={args.dtype} gpu/węzeł={ngpu}")
+        print(f"czas min={tmin:.4f}s średnia={tmean:.4f}s  ({pairs/1e9:.2f} mld par/s)")
+        print(f"suma |a_i| = {norm_sum:.10e}   |sum m_i a_i| = {net_norm:.3e} (powinno być ~0)")
+        new = not os.path.exists(args.csv)
+        with open(args.csv, "a") as f:
+            if new:
+                f.write("p,N,dtype,tmin,tmean,checksum,netforce\n")
+            f.write(f"{p},{N},{args.dtype},{tmin:.6f},{tmean:.6f},{norm_sum:.12e},{net_norm:.6e}\n")
+
+
+if __name__ == "__main__":
+    main()
