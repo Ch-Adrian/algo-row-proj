@@ -2,12 +2,12 @@
 #SBATCH --job-name=ring_nbody
 #SBATCH --time=00:15:00
 #SBATCH --nodes=1
-#SBATCH --ntasks-per-node=8
-#SBATCH --cpus-per-task=1
+#SBATCH --ntasks-per-node=4
+#SBATCH --cpus-per-task=4
 #SBATCH --gres=gpu:4
 #SBATCH --mem=32G
 #SBATCH -p plgrid-gpu-v100
-#SBATCH -A <TWOJ_GRANT>
+#SBATCH -A plgar2026-gpu
 #SBATCH --output=ring_%j.out
 #SBATCH --error=ring_%j.err
 
@@ -23,8 +23,8 @@ module purge
 module load cuda/11.4.1
 module load openmpi/4.1.2-gcc-11.2.0-cuda-11.4.1
 module load python
-unset CPATH CPLUS_INCLUDE_PATH C_INCLUDE_PATH
-source "$HOME/venv_ring/bin/activate"
+unset CPATH CPLUS_INCLUDE_PATH C_INCLUDE_PATH PYTHONPATH
+source "$HOME/algo-row-proj/venv_ring/bin/activate"
 export OMP_NUM_THREADS=1
  
 cd "${SLURM_SUBMIT_DIR:-.}"
@@ -32,15 +32,11 @@ CSV="results_${SLURM_JOB_ID:-local}.csv"
  
 for N in $N_SMALL $N_BIG; do
   for P in $PLIST; do
-    NODES=$(( (P + GPUS_PER_NODE - 1) / GPUS_PER_NODE ))
-    TPN=$(( P / NODES ))
-    echo "=== N=$N p=$P (węzłów: $NODES, procesów/węzeł: $TPN) ==="
-    srun --nodes=$NODES --ntasks=$P --ntasks-per-node=$TPN \
-         --gres=gpu:$GPUS_PER_NODE --cpus-per-task=4 \
-         python ring_nbody.py -N $N --dtype $DTYPE --csv "$CSV"
+    echo "=== N=$N p=$P ==="
+    mpiexec -np $P python ring_nbody.py -N $N --dtype $DTYPE --csv "$CSV"
   done
 done
- 
+
 echo
 echo "=== Przyspieszenie i efektywność ==="
-python summarize.py "$CSV"
+[ -f "$CSV" ] && python summarize.py "$CSV"
