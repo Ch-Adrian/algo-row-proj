@@ -1,0 +1,162 @@
+######## N=3072
+sekwencyjnie N=3072 dtype=float64
+czas min=0.2266s średnia=0.2266s  (0.042 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 9.627e-11 (powinno być ~0)
+=== p=1 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N3072_P1.npy
+p=1 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.1004s średnia=0.1004s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.735e-10 (powinno być ~0)
+=== p=1 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N3072_P1.npy
+zadanie 2 (symetria): p=1 N=3072 dtype=float64 gpu/węzeł=4 kroków pierścienia=0
+czas min=0.0949s średnia=0.0949s  (0.10 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.735e-10 (powinno być ~0)
+porównanie ring N=3072 p=1: N=3072  max|Δa|/max|a| = 9.086e-16   max błąd względny gwiazdy = 9.796e-15 (gwiazda 818)
+OK
+porównanie sym  N=3072 p=1: N=3072  max|Δa|/max|a| = 9.086e-16   max błąd względny gwiazdy = 9.796e-15 (gwiazda 818)
+OK
+=== p=2 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=0.00e+00 bloki=[1, 0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N3072_P2.npy
+p=2 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0959s średnia=0.0959s  (0.10 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 9.898e-11 (powinno być ~0)
+=== p=2 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=0.00e+00 bloki=[1, 0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N3072_P2.npy
+zadanie 2 (symetria): p=2 N=3072 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=0.3581s średnia=0.3581s  (0.03 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 9.898e-11 (powinno być ~0)
+porównanie ring N=3072 p=2: N=3072  max|Δa|/max|a| = 2.574e-15   max błąd względny gwiazdy = 8.253e-15 (gwiazda 818)
+OK
+porównanie sym  N=3072 p=2: N=3072  max|Δa|/max|a| = 2.574e-15   max błąd względny gwiazdy = 8.253e-15 (gwiazda 818)
+OK
+=== p=3 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2, 0] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=4.98e-17 bloki=[2, 0, 1] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N3072_P3.npy
+p=3 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0994s średnia=0.0994s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.096e-10 (powinno być ~0)
+=== p=3 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=4.98e-17 bloki=[2, 0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N3072_P3.npy
+zadanie 2 (symetria): p=3 N=3072 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=0.1002s średnia=0.1002s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.096e-10 (powinno być ~0)
+porównanie ring N=3072 p=3: N=3072  max|Δa|/max|a| = 1.817e-15   max błąd względny gwiazdy = 6.007e-15 (gwiazda 678)
+OK
+porównanie sym  N=3072 p=3: N=3072  max|Δa|/max|a| = 1.817e-15   max błąd względny gwiazdy = 6.007e-15 (gwiazda 678)
+OK
+=== p=4 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2, 3] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2, 3, 0] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=1.57e-16 bloki=[2, 3, 0, 1] OK
+[check] rank=3 węzeł=ag0006 gpu=3 błąd_wzgl=9.97e-17 bloki=[3, 0, 1, 2] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N3072_P4.npy
+p=4 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0997s średnia=0.0997s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.080e-10 (powinno być ~0)
+=== p=4 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2, 3] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=1.57e-16 bloki=[2, 3, 0] OK
+[check] rank=3 węzeł=ag0006 gpu=3 błąd_wzgl=9.97e-17 bloki=[3, 0, 1] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N3072_P4.npy
+zadanie 2 (symetria): p=4 N=3072 dtype=float64 gpu/węzeł=4 kroków pierścienia=2
+czas min=0.0995s średnia=0.0995s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.080e-10 (powinno być ~0)
+porównanie ring N=3072 p=4: N=3072  max|Δa|/max|a| = 2.574e-15   max błąd względny gwiazdy = 7.343e-15 (gwiazda 818)
+OK
+porównanie sym  N=3072 p=4: N=3072  max|Δa|/max|a| = 2.574e-15   max błąd względny gwiazdy = 7.343e-15 (gwiazda 818)
+OK
+######## N=12288
+sekwencyjnie N=12288 dtype=float64
+czas min=3.2613s średnia=3.2613s  (0.046 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 1.492e-09 (powinno być ~0)
+=== p=1 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N12288_P1.npy
+p=1 N=12288 dtype=float64 gpu/węzeł=4
+czas min=0.0967s średnia=0.0967s  (1.56 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 3.543e-09 (powinno być ~0)
+=== p=1 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N12288_P1.npy
+zadanie 2 (symetria): p=1 N=12288 dtype=float64 gpu/węzeł=4 kroków pierścienia=0
+czas min=0.0967s średnia=0.0967s  (1.56 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 3.543e-09 (powinno być ~0)
+porównanie ring N=12288 p=1: N=12288  max|Δa|/max|a| = 2.226e-15   max błąd względny gwiazdy = 2.821e-14 (gwiazda 7178)
+OK
+porównanie sym  N=12288 p=1: N=12288  max|Δa|/max|a| = 2.226e-15   max błąd względny gwiazdy = 2.821e-14 (gwiazda 7178)
+OK
+=== p=2 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=0.00e+00 bloki=[1, 0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N12288_P2.npy
+p=2 N=12288 dtype=float64 gpu/węzeł=4
+czas min=0.0970s średnia=0.0970s  (1.56 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 1.080e-09 (powinno być ~0)
+=== p=2 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=0.00e+00 bloki=[1, 0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N12288_P2.npy
+zadanie 2 (symetria): p=2 N=12288 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=0.0975s średnia=0.0975s  (1.55 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 1.080e-09 (powinno być ~0)
+porównanie ring N=12288 p=2: N=12288  max|Δa|/max|a| = 2.968e-15   max błąd względny gwiazdy = 1.580e-14 (gwiazda 2541)
+OK
+porównanie sym  N=12288 p=2: N=12288  max|Δa|/max|a| = 2.968e-15   max błąd względny gwiazdy = 1.580e-14 (gwiazda 2541)
+OK
+=== p=3 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=6.72e-17 bloki=[1, 2, 0] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=7.31e-17 bloki=[2, 0, 1] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N12288_P3.npy
+p=3 N=12288 dtype=float64 gpu/węzeł=4
+czas min=0.1028s średnia=0.1028s  (1.47 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 5.902e-10 (powinno być ~0)
+=== p=3 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=6.72e-17 bloki=[1, 2] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=7.31e-17 bloki=[2, 0] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N12288_P3.npy
+zadanie 2 (symetria): p=3 N=12288 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=0.1012s średnia=0.1012s  (1.49 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 5.902e-10 (powinno być ~0)
+porównanie ring N=12288 p=3: N=12288  max|Δa|/max|a| = 4.204e-15   max błąd względny gwiazdy = 1.543e-14 (gwiazda 787)
+OK
+porównanie sym  N=12288 p=3: N=12288  max|Δa|/max|a| = 4.204e-15   max błąd względny gwiazdy = 1.543e-14 (gwiazda 787)
+OK
+=== p=4 zadanie 1 (pierścień)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2, 3] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=1.24e-16 bloki=[1, 2, 3, 0] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=7.31e-17 bloki=[2, 3, 0, 1] OK
+[check] rank=3 węzeł=ag0006 gpu=3 błąd_wzgl=1.24e-16 bloki=[3, 0, 1, 2] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_ring_N12288_P4.npy
+p=4 N=12288 dtype=float64 gpu/węzeł=4
+czas min=0.1009s średnia=0.1009s  (1.50 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 5.279e-10 (powinno być ~0)
+=== p=4 zadanie 2 (symetria)
+[check] rank=0 węzeł=ag0006 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2] OK
+[check] rank=1 węzeł=ag0006 gpu=1 błąd_wzgl=1.24e-16 bloki=[1, 2, 3] OK
+[check] rank=2 węzeł=ag0006 gpu=2 błąd_wzgl=7.31e-17 bloki=[2, 3, 0] OK
+[check] rank=3 węzeł=ag0006 gpu=3 błąd_wzgl=1.24e-16 bloki=[3, 0, 1] OK
+zapisano /net/people/plgrid/plgachrobot/algo-row-proj/verify_results_21996140/acc_sym_N12288_P4.npy
+zadanie 2 (symetria): p=4 N=12288 dtype=float64 gpu/węzeł=4 kroków pierścienia=2
+czas min=0.1022s średnia=0.1022s  (1.48 mld par/s)
+suma |a_i| = 7.2832916510e+07   |sum m_i a_i| = 5.279e-10 (powinno być ~0)
+porównanie ring N=12288 p=4: N=12288  max|Δa|/max|a| = 3.091e-15   max błąd względny gwiazdy = 1.178e-14 (gwiazda 7178)
+OK
+porównanie sym  N=12288 p=4: N=12288  max|Δa|/max|a| = 3.091e-15   max błąd względny gwiazdy = 1.178e-14 (gwiazda 7178)
+OK
+
+=== PODSUMOWANIE: zgodnych z sekwencyjnym: 16, niezgodnych: 0 

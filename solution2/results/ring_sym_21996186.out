@@ -1,0 +1,33 @@
+=== N=4096 p=1 ===
+zadanie 2 (symetria): p=1 N=4096 dtype=float64 gpu/węzeł=4 kroków pierścienia=0
+czas min=0.0007s średnia=0.0007s  (23.80 mld par/s)
+suma |a_i| = 8.4067958551e+06   |sum m_i a_i| = 1.457e-10 (powinno być ~0)
+=== N=4096 p=2 ===
+zadanie 2 (symetria): p=2 N=4096 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=0.0008s średnia=0.0008s  (21.43 mld par/s)
+suma |a_i| = 8.4067958551e+06   |sum m_i a_i| = 1.685e-10 (powinno być ~0)
+=== N=4096 p=4 ===
+zadanie 2 (symetria): p=4 N=4096 dtype=float64 gpu/węzeł=4 kroków pierścienia=2
+czas min=0.0008s średnia=0.0009s  (19.86 mld par/s)
+suma |a_i| = 8.4067958551e+06   |sum m_i a_i| = 7.676e-11 (powinno być ~0)
+=== N=1048576 p=1 ===
+zadanie 2 (symetria): p=1 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=0
+czas min=5.8192s średnia=5.8196s  (188.95 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 1.640e-05 (powinno być ~0)
+=== N=1048576 p=2 ===
+zadanie 2 (symetria): p=2 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=3.0825s średnia=3.0887s  (356.69 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 6.656e-06 (powinno być ~0)
+=== N=1048576 p=4 ===
+zadanie 2 (symetria): p=4 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=2
+czas min=1.6263s średnia=1.6320s  (676.08 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 3.332e-06 (powinno być ~0)
+
+=== Przyspieszenie i efektywność ===
+      N   dtype  p     tmin  speedup  efficiency  rel_diff_checksum
+   4096 float64  1 0.000705        1           1                  0
+   4096 float64  2 0.000783   0.9004      0.4502                  0
+   4096 float64  4 0.000845   0.8343      0.2086                  0
+1048576 float64  1    5.819        1           1                  0
+1048576 float64  2    3.083    1.888      0.9439                  0
+1048576 float64  4    1.626    3.578      0.8945                  0

@@ -59,7 +59,13 @@ def parse_args():
     ap.add_argument("--seed", type=int, default=12345)
     ap.add_argument("--warmup", type=int, default=1, help="liczba rozgrzewkowych przebiegów")
     ap.add_argument("--repeat", type=int, default=3, help="liczba mierzonych przebiegów")
-    ap.add_argument("--csv", default="results.csv", help="plik, do którego dopisywany jest wynik")
+    ap.add_argument("--csv", default="results/results.csv", help="plik, do którego dopisywany jest wynik")
+    ap.add_argument("--check", action="store_true",
+                    help="diagnostyka: porównaj wynik każdego procesu z bezpośrednim obliczeniem bez pierścienia "
+                         "i wypisz, które bloki odebrał proces w kolejnych krokach")
+    ap.add_argument("--save", action="store_true",
+                    help="zapisz przyspieszenia (3, N) do results/acc_ring_N<N>_P<p>.npy (obok pliku --csv) "
+                         "do porównania z wersją sekwencyjną")
     return ap.parse_args()
 
 
@@ -92,6 +98,7 @@ def main():
     mass = rng.uniform(0.5, 1.5, size=N)
     sl = slice(rank * n, (rank + 1) * n)
     own_host = np.ascontiguousarray(np.vstack([pos[:, sl], mass[sl][None, :]]).astype(dt))  # (4, n)
+    full_host = np.ascontiguousarray(np.vstack([pos, mass[None, :]]).astype(dt)) if args.check else None
     del pos, mass
     own = cp.asarray(own_host) # własne gwiazdy na GPU
     d_buf = cp.empty_like(own) # bufor przechodni na GPU
@@ -101,23 +108,39 @@ def main():
     h_a = cupyx.empty_pinned(own_host.shape, dtype=dt)
     h_b = cupyx.empty_pinned(own_host.shape, dtype=dt)
 
+    seen = []  # --check: właściciele kolejno przetwarzanych bloków
+
+    def owner_of(buf):  # który blok (rank) opisuje bufor (4, n)? (porównanie pierwszej gwiazdy)
+        for b in range(p):
+            if np.array_equal(full_host[:, b * n], buf[:, 0]):
+                return b
+        return -1
+
     def run():
         acc.fill(0)
+        seen.clear()
         send, recv = h_a, h_b
         send[...] = own_host # bufor przechodni = własne gwiazdy
         reqs = []
         if p > 1:   # krok 1+2: send -> lewy, recv <- prawy
             reqs = [comm.Isend(send, dest=left, tag=1), comm.Irecv(recv, source=right, tag=1)]
         kernel(grid, (BS,), (own, own, acc, np.int32(n), eps2))
+        if args.check:
+            seen.append(rank)
 
         for step in range(1, p):              
             MPI.Request.Waitall(reqs)
             send, recv = recv, send  # odebrana porcja staje się bieżącym buforem
-            if step < p - 1:                  
+            d_buf.set(send)
+            # Kopia host->GPU jest asynchroniczna względem hosta: dopóki się nie zakończy, bufor 'send' nie może
+            # zostać użyty jako cel następnego Irecv (inaczej GPU dostaje nadpisane dane; objawia się dla p >= 4).
+            cp.cuda.Device().synchronize()
+            if step < p - 1:
                 reqs = [comm.Isend(send, dest=left, tag=step + 1),
                         comm.Irecv(recv, source=right, tag=step + 1)]
-            d_buf.set(send)                   
-            kernel(grid, (BS,), (own, d_buf, acc, np.int32(n), eps2))   # krok 3+4
+            kernel(grid, (BS,), (own, d_buf, acc, np.int32(n), eps2))   # krok 3+4 (nakłada się na komunikację)
+            if args.check:
+                seen.append(owner_of(send))
         cp.cuda.Device().synchronize()
 
     def timed():
@@ -132,6 +155,31 @@ def main():
         timed()
     times = [timed() for _ in range(args.repeat)]
 
+    if args.check:
+        # wynik odniesienia: te same gwiazdy, ale wszystkie bloki liczone lokalnie, bez MPI
+        ref = cp.zeros((3, n), dtype=dt)
+        for b in range(p):
+            d_buf.set(np.ascontiguousarray(full_host[:, b * n:(b + 1) * n]))
+            kernel(grid, (BS,), (own, d_buf, ref, np.int32(n), eps2))
+        cp.cuda.Device().synchronize()
+        err = float(cp.abs(acc - ref).max() / cp.abs(ref).max())
+        expected = [(rank + s) % p for s in range(p)]
+        info = (rank, os.uname().nodename, gpu, err, seen == expected, list(seen))
+        for r in comm.gather(info, root=0) or []:
+            print(f"[check] rank={r[0]} węzeł={r[1]} gpu={r[2]} błąd_wzgl={r[3]:.2e} "
+                  f"bloki={r[5]} {'OK' if r[4] and r[3] < 1e-10 else 'BŁĄD'}", flush=True)
+
+    if args.save:
+        h_acc = np.ascontiguousarray(cp.asnumpy(acc))
+        parts = np.empty((p, 3, n), dtype=h_acc.dtype) if rank == 0 else None
+        comm.Gather(h_acc, parts, root=0)
+        if rank == 0:
+            out_dir = os.path.dirname(os.path.abspath(args.csv))
+            os.makedirs(out_dir, exist_ok=True)
+            path = os.path.join(out_dir, f"acc_ring_N{N}_P{p}.npy")
+            np.save(path, parts.transpose(1, 0, 2).reshape(3, N))   # (3, N), kolumna = numer gwiazdy
+            print("zapisano", path)
+
     # sumy kontrolne 
     norm_sum = comm.allreduce(float(cp.sqrt((acc.astype(cp.float64) ** 2).sum(axis=0)).sum()), op=MPI.SUM)
     net = comm.allreduce(cp.asnumpy((acc.astype(cp.float64) * own[3].astype(cp.float64)).sum(axis=1)), op=MPI.SUM)
@@ -143,6 +191,7 @@ def main():
         print(f"p={p} N={N} dtype={args.dtype} gpu/węzeł={ngpu}")
         print(f"czas min={tmin:.4f}s średnia={tmean:.4f}s  ({pairs/1e9:.2f} mld par/s)")
         print(f"suma |a_i| = {norm_sum:.10e}   |sum m_i a_i| = {net_norm:.3e} (powinno być ~0)")
+        os.makedirs(os.path.dirname(os.path.abspath(args.csv)), exist_ok=True)
         new = not os.path.exists(args.csv)
         with open(args.csv, "a") as f:
             if new:

@@ -1,0 +1,78 @@
+węzły: ag[0001,0004]
+=== rozmieszczenie procesów dla p=8 (liczba procesów na węzeł):
+      4 ag0001
+      4 ag0004
+=== poprawność na 2 węzłach (p=8, N=4096, --check): każdy proces musi mieć OK
+[check] rank=0 węzeł=ag0001 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2, 3, 4, 5, 6, 7] OK
+[check] rank=1 węzeł=ag0004 gpu=0 błąd_wzgl=4.08e-17 bloki=[1, 2, 3, 4, 5, 6, 7, 0] OK
+[check] rank=2 węzeł=ag0001 gpu=1 błąd_wzgl=1.00e-16 bloki=[2, 3, 4, 5, 6, 7, 0, 1] OK
+[check] rank=3 węzeł=ag0004 gpu=1 błąd_wzgl=1.80e-16 bloki=[3, 4, 5, 6, 7, 0, 1, 2] OK
+[check] rank=4 węzeł=ag0001 gpu=2 błąd_wzgl=4.08e-17 bloki=[4, 5, 6, 7, 0, 1, 2, 3] OK
+[check] rank=5 węzeł=ag0004 gpu=2 błąd_wzgl=1.75e-16 bloki=[5, 6, 7, 0, 1, 2, 3, 4] OK
+[check] rank=6 węzeł=ag0001 gpu=3 błąd_wzgl=1.49e-16 bloki=[6, 7, 0, 1, 2, 3, 4, 5] OK
+[check] rank=7 węzeł=ag0004 gpu=3 błąd_wzgl=1.13e-16 bloki=[7, 0, 1, 2, 3, 4, 5, 6] OK
+p=8 N=4096 dtype=float64 gpu/węzeł=4
+czas min=0.2077s średnia=0.2077s  (0.08 mld par/s)
+suma |a_i| = 8.4067958551e+06   |sum m_i a_i| = 7.110e-11 (powinno być ~0)
+[check] rank=0 węzeł=ag0001 gpu=0 błąd_wzgl=3.58e-17 bloki=[0, 1, 2, 3, 4] OK
+[check] rank=1 węzeł=ag0004 gpu=0 błąd_wzgl=1.63e-16 bloki=[1, 2, 3, 4, 5] OK
+[check] rank=2 węzeł=ag0001 gpu=1 błąd_wzgl=2.01e-16 bloki=[2, 3, 4, 5, 6] OK
+[check] rank=3 węzeł=ag0004 gpu=1 błąd_wzgl=1.80e-16 bloki=[3, 4, 5, 6, 7] OK
+[check] rank=4 węzeł=ag0001 gpu=2 błąd_wzgl=1.63e-16 bloki=[4, 5, 6, 7, 0] OK
+[check] rank=5 węzeł=ag0004 gpu=2 błąd_wzgl=1.75e-16 bloki=[5, 6, 7, 0, 1] OK
+[check] rank=6 węzeł=ag0001 gpu=3 błąd_wzgl=1.49e-16 bloki=[6, 7, 0, 1, 2] OK
+[check] rank=7 węzeł=ag0004 gpu=3 błąd_wzgl=1.13e-16 bloki=[7, 0, 1, 2, 3] OK
+zadanie 2 (symetria): p=8 N=4096 dtype=float64 gpu/węzeł=4 kroków pierścienia=4
+czas min=0.1156s średnia=0.1156s  (0.15 mld par/s)
+suma |a_i| = 8.4067958551e+06   |sum m_i a_i| = 5.846e-11 (powinno być ~0)
+=== N=1048576 p=1 zadanie 1 (pierścień)
+p=1 N=1048576 dtype=float64 gpu/węzeł=4
+czas min=5.8179s średnia=5.8180s  (188.99 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 1.640e-05 (powinno być ~0)
+=== N=1048576 p=1 zadanie 2 (symetria)
+zadanie 2 (symetria): p=1 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=0
+czas min=5.8199s średnia=5.8201s  (188.92 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 1.640e-05 (powinno być ~0)
+=== N=1048576 p=2 zadanie 1 (pierścień)
+p=2 N=1048576 dtype=float64 gpu/węzeł=4
+czas min=3.1301s średnia=3.1749s  (351.27 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 6.656e-06 (powinno być ~0)
+=== N=1048576 p=2 zadanie 2 (symetria)
+zadanie 2 (symetria): p=2 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=1
+czas min=3.1431s średnia=3.1982s  (349.82 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 6.656e-06 (powinno być ~0)
+=== N=1048576 p=4 zadanie 1 (pierścień)
+p=4 N=1048576 dtype=float64 gpu/węzeł=4
+czas min=1.6454s średnia=1.6472s  (668.23 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 3.332e-06 (powinno być ~0)
+=== N=1048576 p=4 zadanie 2 (symetria)
+zadanie 2 (symetria): p=4 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=2
+czas min=1.6231s średnia=1.6430s  (677.40 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 3.332e-06 (powinno być ~0)
+=== N=1048576 p=8 zadanie 1 (pierścień)
+p=8 N=1048576 dtype=float64 gpu/węzeł=4
+czas min=1.0486s średnia=1.0599s  (1048.59 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 1.705e-06 (powinno być ~0)
+=== N=1048576 p=8 zadanie 2 (symetria)
+zadanie 2 (symetria): p=8 N=1048576 dtype=float64 gpu/węzeł=4 kroków pierścienia=4
+czas min=1.0126s średnia=1.0444s  (1085.84 mld par/s)
+suma |a_i| = 5.1204589275e+11   |sum m_i a_i| = 1.663e-06 (powinno być ~0)
+
+=== zadanie 1: przyspieszenie i efektywność
+      N   dtype  p  tmin  speedup  efficiency  rel_diff_checksum
+1048576 float64  1 5.818        1           1                  0
+1048576 float64  2  3.13    1.859      0.9293                  0
+1048576 float64  4 1.645    3.536      0.8839                  0
+1048576 float64  8 1.049    5.548      0.6936                  0
+=== zadanie 2: przyspieszenie i efektywność
+      N   dtype  p  tmin  speedup  efficiency  rel_diff_checksum
+1048576 float64  1  5.82        1           1                  0
+1048576 float64  2 3.143    1.852      0.9258                  0
+1048576 float64  4 1.623    3.586      0.8964                  0
+1048576 float64  8 1.013    5.748      0.7184                  0
+=== porównanie zadanie 1 vs zadanie 2
+       N   p |    T1 [s]     S1    E1 |    T2 [s]     S2    E2 |  T2/T1
+ 1048576   1 |    5.8179   1.00  1.00 |    5.8199   1.00  1.00 |  1.000
+ 1048576   2 |    3.1301   1.86  0.93 |    3.1431   1.85  0.93 |  1.004
+ 1048576   4 |    1.6454   3.54  0.88 |    1.6231   3.59  0.90 |  0.986
+ 1048576   8 |    1.0486   5.55  0.69 |    1.0126   5.75  0.72 |  0.966

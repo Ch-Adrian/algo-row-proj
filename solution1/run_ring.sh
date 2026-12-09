@@ -24,11 +24,12 @@ module load cuda/11.4.1
 module load openmpi/4.1.2-gcc-11.2.0-cuda-11.4.1
 module load python
 unset CPATH CPLUS_INCLUDE_PATH C_INCLUDE_PATH PYTHONPATH
-source "$HOME/algo-row-proj/venv_ring/bin/activate"
+source "$HOME/algo-row-proj/solution1/venv_ring/bin/activate"
 export OMP_NUM_THREADS=1
  
 cd "${SLURM_SUBMIT_DIR:-.}"
-CSV="results_${SLURM_JOB_ID:-local}.csv"
+mkdir -p results
+CSV="results/results_${SLURM_JOB_ID:-local}.csv"
  
 for N in $N_SMALL $N_BIG; do
   for P in $PLIST; do

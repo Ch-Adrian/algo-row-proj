@@ -1,0 +1,46 @@
+GPU 0: Tesla V100-SXM2-32GB (UUID: GPU-b54cbec9-abef-355a-f247-7deac4edcaea)
+GPU 1: Tesla V100-SXM2-32GB (UUID: GPU-c613fad1-56f8-a0b3-9ba0-998e08a4bf62)
+GPU 2: Tesla V100-SXM2-32GB (UUID: GPU-1d0a0fa0-7311-b564-269a-a4e3a53d185f)
+GPU 3: Tesla V100-SXM2-32GB (UUID: GPU-cd064728-ba6c-a9a7-60e2-6d958d2259c8)
+=== p=2 N=3072 warmup=0 repeat=1 ===
+[check] rank=0 węzeł=ag0005 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0005 gpu=1 błąd_wzgl=0.00e+00 bloki=[1, 0] OK
+p=2 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.1441s średnia=0.1441s  (0.07 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 9.898e-11 (powinno być ~0)
+=== p=2 N=3072 warmup=1 repeat=3 ===
+[check] rank=0 węzeł=ag0005 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1] OK
+[check] rank=1 węzeł=ag0005 gpu=1 błąd_wzgl=0.00e+00 bloki=[1, 0] OK
+p=2 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0006s średnia=0.0006s  (16.80 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 9.898e-11 (powinno być ~0)
+=== p=3 N=3072 warmup=0 repeat=1 ===
+[check] rank=0 węzeł=ag0005 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2] OK
+[check] rank=1 węzeł=ag0005 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2, 0] OK
+[check] rank=2 węzeł=ag0005 gpu=2 błąd_wzgl=4.98e-17 bloki=[2, 0, 1] OK
+p=3 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.1009s średnia=0.1009s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.096e-10 (powinno być ~0)
+=== p=3 N=3072 warmup=1 repeat=3 ===
+[check] rank=0 węzeł=ag0005 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2] OK
+[check] rank=1 węzeł=ag0005 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2, 0] OK
+[check] rank=2 węzeł=ag0005 gpu=2 błąd_wzgl=4.98e-17 bloki=[2, 0, 1] OK
+p=3 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0006s średnia=0.0006s  (16.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.096e-10 (powinno być ~0)
+=== p=4 N=3072 warmup=0 repeat=1 ===
+[check] rank=0 węzeł=ag0005 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2, 3] OK
+[check] rank=1 węzeł=ag0005 gpu=1 błąd_wzgl=9.13e-17 bloki=[1, 2, 3, 0] OK
+[check] rank=2 węzeł=ag0005 gpu=2 błąd_wzgl=1.57e-16 bloki=[2, 3, 0, 1] OK
+[check] rank=3 węzeł=ag0005 gpu=3 błąd_wzgl=9.97e-17 bloki=[3, 0, 1, 2] OK
+p=4 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0998s średnia=0.0998s  (0.09 mld par/s)
+suma |a_i| = 5.0106152410e+06   |sum m_i a_i| = 1.080e-10 (powinno być ~0)
+=== p=4 N=3072 warmup=1 repeat=3 ===
+[check] rank=0 węzeł=ag0005 gpu=0 błąd_wzgl=0.00e+00 bloki=[0, 1, 2, 3] OK
+[check] rank=1 węzeł=ag0005 gpu=1 błąd_wzgl=1.64e-01 bloki=[1, 2, 3, 0] BŁĄD
+[check] rank=2 węzeł=ag0005 gpu=2 błąd_wzgl=5.30e-01 bloki=[2, 3, 0, 1] BŁĄD
+[check] rank=3 węzeł=ag0005 gpu=3 błąd_wzgl=9.37e-01 bloki=[3, 0, 1, 2] BŁĄD
+p=4 N=3072 dtype=float64 gpu/węzeł=4
+czas min=0.0006s średnia=0.0010s  (15.38 mld par/s)
+suma |a_i| = 5.0109346647e+06   |sum m_i a_i| = 5.723e+04 (powinno być ~0)
